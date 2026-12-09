@@ -177,6 +177,17 @@
       .hero { padding-top: 28px; }
     }
   </style>
+
+  <!--
+    GOOGLE ADS TAG (gtag.js) LOADER GOES HERE.
+    Not installed yet. When the AW- id is ready, uncomment the two lines below
+    and replace AW-XXXXXXXXX with the real Google Ads tag ID (e.g. AW-123456789).
+    Then put the conversion "send_to" value (AW-XXXXXXXXX/LABEL) into
+    GOOGLE_ADS_SEND_TO in the signup script at the bottom of this file.
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-XXXXXXXXX');</script>
+  -->
 </head>
 <body>
 
@@ -285,24 +296,19 @@
         <p class="join-sub">Leave your email to join the community and be first to hear when The Game Plan opens to members.</p>
 
         <!--
-          EMAIL PROVIDER WIRING GOES HERE.
-          This form does NOT send data anywhere yet. To connect a real provider
-          (e.g. Mailchimp, ConvertKit/Kit, Beehiiv, Klaviyo):
-            1. Set the form's action to your provider's form endpoint URL.
-            2. Set method="post".
-            3. Rename the input "name" attributes to match your provider's field names
-               (e.g. EMAIL, FNAME) and add any hidden fields it requires.
-            4. Remove the inline <script> at the bottom of this file, which currently
-               intercepts submit and shows the thank-you message.
+          EMAIL CAPTURE: wired to Kit (ConvertKit), form 10310373.
+          The inline <script> at the bottom of this file submits with fetch()
+          (FormData + Accept: application/json) so visitors stay on this page.
+          Without JavaScript, this form POSTs straight to Kit as a fallback.
         -->
-        <form id="community-form" action="#" method="post" novalidate>
+        <form id="community-form" action="https://app.kit.com/forms/10310373/subscriptions" method="post" novalidate>
           <div class="field">
             <label for="name">First name <span class="opt">(optional)</span></label>
-            <input type="text" id="name" name="name" autocomplete="given-name">
+            <input type="text" id="name" name="fields[first_name]" autocomplete="given-name">
           </div>
           <div class="field">
             <label for="email">Email <span class="opt">(required)</span></label>
-            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required aria-describedby="form-error">
+            <input type="email" id="email" name="email_address" autocomplete="email" inputmode="email" required aria-describedby="form-error">
           </div>
           <p id="form-error" class="privacy" role="alert" hidden style="color:#8a2f2f;margin:0 0 10px"></p>
           <button class="cta" type="submit">Join the community</button>
@@ -310,8 +316,7 @@
         </form>
 
         <div class="thanks" id="thanks" role="status" aria-live="polite" hidden tabindex="-1">
-          <strong>Welcome to the community!</strong>
-          <p>Thanks for joining. Thanks for signing up to the Workout Consistently community.</p>
+          <strong>You're in! Check your email to confirm your spot.</strong>
         </div>
       </div>
     </section>
@@ -325,29 +330,106 @@
   </footer>
 
   <script>
-    // Placeholder signup handling: shows an inline thank-you and sends nothing.
-    // Remove this script once a real email provider is wired to the form above.
+    // Signup handling: POSTs the form to Kit (ConvertKit) with fetch() and shows an
+    // inline success message. If JavaScript is unavailable, the form's own
+    // action/method POSTs straight to Kit.
+
+    // GOOGLE ADS CONVERSION PLACEHOLDER: put the conversion "send_to" value here,
+    // formatted "AW-XXXXXXXXX/CONVERSION_LABEL". While it is empty, no conversion is sent.
+    var GOOGLE_ADS_SEND_TO = '';
+
+    function trackSignupConversion() {
+      if (!GOOGLE_ADS_SEND_TO) { return; } // placeholder empty: do nothing
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'conversion', { 'send_to': GOOGLE_ADS_SEND_TO });
+      }
+    }
+
     (function () {
       var form = document.getElementById('community-form');
       var email = document.getElementById('email');
       var err = document.getElementById('form-error');
       var thanks = document.getElementById('thanks');
+      var button = form.querySelector('button[type="submit"]');
+      var buttonText = button.textContent;
+      var GENERIC_ERROR = 'Something went wrong. Please try again in a moment.';
+
+      function showError(message) {
+        err.textContent = '';
+        if (typeof message === 'string') {
+          err.textContent = message;
+        } else {
+          err.appendChild(message);
+        }
+        err.hidden = false;
+      }
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var value = email.value.trim();
         var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
         if (!valid) {
-          err.textContent = 'Please enter a valid email address.';
-          err.hidden = false;
+          showError('Please enter a valid email address.');
           email.setAttribute('aria-invalid', 'true');
           email.focus();
           return;
         }
+        email.value = value;
         err.hidden = true;
         email.removeAttribute('aria-invalid');
-        form.hidden = true;
-        thanks.hidden = false;
-        thanks.focus();
+        button.disabled = true;
+        button.textContent = 'Joining...';
+
+        fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return null; }).then(function (data) {
+              return { ok: res.ok, data: data };
+            });
+          })
+          .then(function (r) {
+            var data = r.data || {};
+            var status = data.status;
+            var success = r.ok && (status === 'success' ||
+              (data.subscriber && typeof data.subscriber === 'object'));
+
+            if (success) {
+              form.hidden = true;
+              thanks.hidden = false;
+              thanks.focus();
+              trackSignupConversion();
+              return;
+            }
+
+            if (status === 'quarantined' && data.url) {
+              // Kit wants a security check (reCAPTCHA) before accepting this signup.
+              var frag = document.createDocumentFragment();
+              frag.appendChild(document.createTextNode('One more step: please '));
+              var link = document.createElement('a');
+              link.href = data.url;
+              link.target = '_blank';
+              link.rel = 'noopener';
+              link.textContent = 'complete the security check';
+              frag.appendChild(link);
+              frag.appendChild(document.createTextNode(' to finish joining.'));
+              showError(frag);
+              return;
+            }
+
+            var kitError = data.errors && data.errors.messages && data.errors.messages.length
+              ? data.errors.messages.join(' ') : null;
+            showError(kitError || GENERIC_ERROR);
+          })
+          .catch(function () {
+            showError(GENERIC_ERROR);
+          })
+          .then(function () {
+            button.disabled = false;
+            button.textContent = buttonText;
+          });
       });
     })();
   </script>
