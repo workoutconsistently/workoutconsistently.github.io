@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join the Workout Consistently Community</title>
+  <meta name="description" content="Stop wondering what to do at the gym. Get a step-by-step plan that shows you exactly what to do next, built around your schedule and the time you actually have. Join the Workout Consistently community.">
+  <meta name="theme-color" content="#f7f4ee">
+  <style>
+    /* System font stack only: no web fonts, no images, no frameworks. */
+    :root {
+      --bg: #f7f4ee;          /* warm off-white */
+      --surface: #fffdf9;
+      --sage: #e4ebdf;        /* soft sage */
+      --sage-deep: #3f5d4a;   /* buttons, accents */
+      --sage-deeper: #30493a;
+      --ink: #24302a;         /* body text */
+      --muted: #56625b;
+      --line: #ddd8cc;
+      --radius: 18px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    h1, h2 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
+    p { margin: 0; }
+
+    /* Brand line: text only, not a link, so there is nothing to click away to. */
+    .brand {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 18px 0 6px;
+      font-weight: 700; font-size: 15px; letter-spacing: 0.02em;
+      color: var(--sage-deep);
+    }
+
+    /* Hero: hook headline, video, CTA */
+    .hero { text-align: center; padding: 14px 0 40px; }
+    .hero h1 { font-size: clamp(30px, 7.5vw, 50px); }
+    .sub {
+      margin: 16px auto 0; max-width: 600px;
+      font-size: clamp(17px, 4.4vw, 21px); color: var(--muted);
+    }
+
+    .vsl { margin: 28px auto 0; max-width: 680px; }
+    .video-frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: linear-gradient(160deg, #dfe7da 0%, #c9d6c4 55%, #b8c9b3 100%);
+      box-shadow: 0 18px 40px -22px rgba(36, 48, 42, 0.45);
+    }
+    /* The real YouTube / Vimeo / Wistia iframe goes inside .video-frame and
+       should fill it: iframe { position:absolute; inset:0; width:100%; height:100%; border:0; } */
+    .play {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play-btn {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: rgba(255, 253, 249, 0.92);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px -8px rgba(36, 48, 42, 0.45);
+    }
+    .play-btn svg { width: 30px; height: 30px; margin-left: 4px; fill: var(--sage-deep); }
+    .video-label {
+      position: absolute; left: 0; right: 0; bottom: 14px;
+      text-align: center; font-size: 14px; font-weight: 600;
+      color: #2f4638;
+    }
+
+    .cta {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 16px 32px;
+      min-width: 240px;
+      border: 0; border-radius: 999px;
+      background: var(--sage-deep); color: #fff;
+      font: inherit; font-weight: 700; font-size: 18px;
+      text-decoration: none; text-align: center; cursor: pointer;
+      box-shadow: 0 10px 24px -12px rgba(48, 73, 58, 0.8);
+      transition: background .15s ease, transform .15s ease;
+    }
+    .cta:hover { background: var(--sage-deeper); }
+    .cta:active { transform: translateY(1px); }
+    .cta:focus-visible, input:focus-visible { outline: 3px solid #8fb59a; outline-offset: 3px; }
+    .cta-note { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+    /* Value proposition */
+    .value { background: var(--sage); padding: 48px 0; }
+    .value h2, .benefits h2, .join h2 { font-size: clamp(24px, 5.5vw, 34px); text-align: center; }
+    .value p { margin: 16px auto 0; max-width: 600px; text-align: center; font-size: 18px; }
+
+    /* Benefits */
+    .benefits { padding: 52px 0; }
+    .cards {
+      list-style: none; padding: 0; margin: 28px 0 0;
+      display: grid; gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .card .icon {
+      flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px;
+      background: var(--sage);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card .icon svg { width: 22px; height: 22px; stroke: var(--sage-deep); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .card h3 { margin: 0 0 4px; font-size: 18px; }
+    .card p { color: var(--muted); font-size: 16px; }
+    .center { text-align: center; }
+
+    /* Join / email capture */
+    .join { background: var(--sage); padding: 52px 0 60px; }
+    .join-sub { margin: 12px auto 0; max-width: 520px; text-align: center; color: var(--muted); font-size: 18px; }
+    form {
+      margin: 28px auto 0; max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px -28px rgba(36, 48, 42, 0.4);
+    }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+    .opt { font-weight: 400; color: var(--muted); }
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 14px 14px;
+      font: inherit; font-size: 16px; /* 16px prevents iOS zoom on focus */
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #c9c3b5;
+      border-radius: 12px;
+    }
+    form .cta { display: block; width: 100%; margin-top: 6px; }
+    .privacy { margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+    .thanks {
+      margin: 28px auto 0; max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .thanks strong { display: block; font-size: 20px; margin-bottom: 6px; }
+    .thanks p { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    footer {
+      padding: 28px 0 32px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    footer .handle { font-weight: 700; color: var(--sage-deep); }
+    footer .disclaimer { margin: 8px auto 0; max-width: 560px; font-size: 12.5px; }
+
+    @media (min-width: 700px) {
+      .cards { grid-template-columns: 1fr 1fr; gap: 18px; }
+      .hero { padding-top: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Brand line (not a link). No nav menu or outbound links above the fold. -->
+  <div class="wrap">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#3f5d4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21c0-6 3-10 8-11-1 6-4 9-8 11z"/>
+        <path d="M12 21c0-5-2.5-8.5-7-9.5 1 5 3.5 8 7 9.5z"/>
+        <path d="M12 21V9"/>
+      </svg>
+      Workout Consistently
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. HOOK HEADLINE + SUBHEADLINE -->
+    <section class="hero wrap" aria-labelledby="hook">
+      <h1 id="hook">Stop wondering what to do at the gym.</h1>
+      <p class="sub">Get a step-by-step plan that shows you exactly what to do next to reach your training goal, built around your schedule and the time you actually have.</p>
+
+      <!-- 2. VSL VIDEO (16:9 responsive placeholder with play-button overlay) -->
+      <div class="vsl">
+        <div class="video-frame">
+          <!--
+            VSL EMBED GOES HERE.
+            Replace this placeholder with your YouTube, Vimeo, or Wistia embed (iframe).
+            Make the iframe fill the frame:
+              <iframe src="YOUR_EMBED_URL" title="Workout Consistently video"
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+            Then delete the .play overlay and .video-label below.
+          -->
+          <div class="play" aria-hidden="true">
+            <span class="play-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </span>
+          </div>
+          <span class="video-label">Your video goes here</span>
+        </div>
+      </div>
+
+      <!-- 3. CTA DIRECTLY UNDER THE VIDEO (scrolls to the community signup form) -->
+      <a class="cta" href="#join">Join the community</a>
+      <p class="cta-note">The Lab community is free to join.</p>
+    </section>
+
+    <!-- VALUE PROPOSITION -->
+    <section class="value" aria-labelledby="value-h">
+      <div class="wrap">
+        <h2 id="value-h">Workout Consistently helps you work out consistently.</h2>
+        <p>We're building The Game Plan: one clear next step at a time, toward better workouts, clearing a barrier, or building consistency. It meets you at your level, your age, and your health status, and it plans around the week you actually have.</p>
+      </div>
+    </section>
+
+    <!-- BENEFITS (from the Game Plan spec) -->
+    <section class="benefits" aria-labelledby="benefits-h">
+      <div class="wrap">
+        <h2 id="benefits-h">How it keeps you showing up</h2>
+        <ul class="cards">
+          <li class="card">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </span>
+            <div>
+              <h3>One clear next step</h3>
+              <p>Your daily card shows only today's step, so you never have to figure out what to do.</p>
+            </div>
+          </li>
+          <li class="card">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            </span>
+            <div>
+              <h3>Built around your real week</h3>
+              <p>Your days, your time of day, the minutes you can actually give, and the equipment you have.</p>
+            </div>
+          </li>
+          <li class="card">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3c-2 4-6 5-6 10a6 6 0 0 0 12 0c0-5-4-6-6-10z"/></svg>
+            </span>
+            <div>
+              <h3>Start by clearing your barrier</h3>
+              <p>Time, not knowing what to do, travel. The plan starts with the obstacle you name.</p>
+            </div>
+          </li>
+          <li class="card">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+            </span>
+            <div>
+              <h3>Never miss twice</h3>
+              <p>Miss a day and nothing gets added to catch up. The next session gets easier to keep, so one miss doesn't turn into two.</p>
+            </div>
+          </li>
+        </ul>
+        <p class="center" style="margin-top:32px"><a class="cta" href="#join">Join the community</a></p>
+      </div>
+    </section>
+
+    <!-- COMMUNITY SIGNUP: EMAIL CAPTURE -->
+    <section class="join" id="join" aria-labelledby="join-h">
+      <div class="wrap">
+        <h2 id="join-h">Join the Workout Consistently community</h2>
+        <p class="join-sub">Leave your email to join the community and be first to hear when The Game Plan opens to members.</p>
+
+        <!--
+          EMAIL PROVIDER WIRING GOES HERE.
+          This form does NOT send data anywhere yet. To connect a real provider
+          (e.g. Mailchimp, ConvertKit/Kit, Beehiiv, Klaviyo):
+            1. Set the form's action to your provider's form endpoint URL.
+            2. Set method="post".
+            3. Rename the input "name" attributes to match your provider's field names
+               (e.g. EMAIL, FNAME) and add any hidden fields it requires.
+            4. Remove the inline <script> at the bottom of this file, which currently
+               intercepts submit and shows the thank-you message.
+        -->
+        <form id="community-form" action="#" method="post" novalidate>
+          <div class="field">
+            <label for="name">First name <span class="opt">(optional)</span></label>
+            <input type="text" id="name" name="name" autocomplete="given-name">
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="opt">(required)</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required aria-describedby="form-error">
+          </div>
+          <p id="form-error" class="privacy" role="alert" hidden style="color:#8a2f2f;margin:0 0 10px"></p>
+          <button class="cta" type="submit">Join the community</button>
+          <p class="privacy">We'll only use your email for community updates.</p>
+        </form>
+
+        <div class="thanks" id="thanks" role="status" aria-live="polite" hidden tabindex="-1">
+          <strong>Welcome to the community!</strong>
+          <p>Thanks for joining. Thanks for signing up to the Workout Consistently community.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Workout Consistently &middot; <span class="handle">@jarridnosubway</span></p>
+      <p class="disclaimer">The Game Plan is in development. Content is for general fitness education and is not medical advice.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Placeholder signup handling: shows an inline thank-you and sends nothing.
+    // Remove this script once a real email provider is wired to the form above.
+    (function () {
+      var form = document.getElementById('community-form');
+      var email = document.getElementById('email');
+      var err = document.getElementById('form-error');
+      var thanks = document.getElementById('thanks');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var value = email.value.trim();
+        var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        if (!valid) {
+          err.textContent = 'Please enter a valid email address.';
+          err.hidden = false;
+          email.setAttribute('aria-invalid', 'true');
+          email.focus();
+          return;
+        }
+        err.hidden = true;
+        email.removeAttribute('aria-invalid');
+        form.hidden = true;
+        thanks.hidden = false;
+        thanks.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
