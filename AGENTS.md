@@ -95,7 +95,7 @@ These decisions are Jarrid's alone: final ship approval after the gate; any face
 
 ### 12. Decision Presentation
 
-Anytime asking Jarrid a question or presenting a decision: score honestly out of 10 first, give reasoning, say what is missing currently, give the solution and keep going, ensure 100% coverage accounting, then ask if it is the most optimal decision. Say "it's a 10" only when genuinely 10. Never inflate a score.
+Always start by responding or following up and saying what you need to say, then respond to that with its score out of 10, then what is missing currently, then the solution, and repeat that cycle as work continues. Give reasoning with the score, ensure 100% coverage accounting, and ask if it is the most optimal decision. Say "it's a 10" only when genuinely 10. Score honestly out of 10 and never inflate a score.
 
 ## Repo Addendum: Public Site
 
